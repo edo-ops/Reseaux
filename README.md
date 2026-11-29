@@ -14,12 +14,12 @@ Un cours progressif et **avancé** sur les réseaux, centré sur **Cisco IOS** e
 
 | Partie | Contenu |
 |---|---|
-| [Partie 1 — Fondamentaux](#partie-1--fondamentaux) | Modèle TCP/IP, adressage, Ethernet/VLAN, TCP/UDP, ICMP/MTU, inspection PDU |
-| [Partie 2 — Routage et services](#partie-2--routage-et-services) | Routes statiques, OSPF/BGP/EIGRP, NAT, DNS, DHCP, NTP |
-| [Partie 3 — Sécurité](#partie-3--sécurité) | ACL, VPN GRE/IPsec, durcissement, PKI, supervision |
-| [Partie 4 — Réseau avancé](#partie-4--réseau-avancé) | IPv6, QoS, EtherChannel/HSRP, tunnels, performances |
-| [Partie 5 — Référence et pratique](#partie-5--référence-et-pratique) | Aide-mémoire IOS, exercices corrigés, ressources |
-| [Partie 6 — Projet final](#partie-6--projet-final) | TP Packet Tracer : réseau d'entreprise multi-sites |
+| [Partie 1 — Fondamentaux](01-fondamentaux/01-introduction.md) | Modèle TCP/IP, adressage, Ethernet/VLAN, TCP/UDP, ICMP/MTU, inspection PDU |
+| [Partie 2 — Routage et services](02-routage-services/07-tables-de-routage.md) | Routes statiques, OSPF/BGP/EIGRP, NAT, DNS, DHCP, NTP |
+| [Partie 3 — Sécurité](03-securite/13-nftables.md) | ACL, VPN GRE/IPsec, durcissement, PKI, supervision |
+| [Partie 4 — Réseau avancé](04-avance/18-ipv6.md) | IPv6, QoS, EtherChannel/HSRP, tunnels, performances |
+| [Partie 5 — Référence et pratique](05-reference-pratique/23-aide-memoire.md) | Aide-mémoire IOS, exercices corrigés, ressources |
+| [Partie 6 — Projet final](06-projet-final/26-tp-final.md) | TP Packet Tracer : réseau d'entreprise multi-sites |
 
 ## Partie 1 — Fondamentaux
 
