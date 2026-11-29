@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 05. Introduction à IPv6 sur Cisco IOS
 
 Ce chapitre présente les bases d'IPv6 et sa configuration sur des routeurs Cisco IOS dans Cisco Packet Tracer. Il couvre le format des adresses, les types d'adresses, les voisins IPv6 et la configuration automatique SLAAC simplifiée sur les PC Packet Tracer.

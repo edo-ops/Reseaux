@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 22. QoS avec MQC
 
 La QoS (Quality of Service) ne crée pas de bande passante : elle décide quel trafic passe en priorité, quel trafic est limité et quel trafic est mis en forme. Le MQC (Modular QoS CLI) est la méthode Cisco IOS pour décrire cette décision en trois objets réutilisables.

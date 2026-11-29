@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 14. OSPF mono-zone
 
 Ce chapitre étudie OSPF ( Open Shortest Path First ), protocole de routage à état de lien utilisé dans une seule zone ( area 0 ). Il couvre l'élection du router-id, la formation des voisinages, l'élection du DR/BDR, la base de données LSA et le calcul du plus court chemin, puis met en œuvre un TP dans Packet Tracer.

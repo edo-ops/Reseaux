@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 13. RIP et EIGRP
 
 Ce chapitre présente deux protocoles de routage dynamique de type « vecteur distance » : RIP ( Routing Information Protocol ) et EIGRP ( Enhanced Interior Gateway Routing Protocol ). Il explique la construction de la table de routage, les mécanismes anti-boucles, les métriques et la convergence, puis les compare sur un même TP dans Packet Tracer.

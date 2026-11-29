@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 16. NAT et PAT
 
 ## Objectifs pédagogiques

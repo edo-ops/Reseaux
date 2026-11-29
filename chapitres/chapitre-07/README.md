@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 07. VLAN et trunk 802.1Q
 
 Ce chapitre pose les bases de la segmentation de couche 2 avec Cisco IOS et Cisco Packet Tracer : séparer les domaines de diffusion avec des VLAN, puis transporter plusieurs VLAN sur un seul lien grâce au trunk 802.1Q.

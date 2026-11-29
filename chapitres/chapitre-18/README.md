@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 18. Sécurité de base et accès distant SSH
 
 ## Objectifs pédagogiques

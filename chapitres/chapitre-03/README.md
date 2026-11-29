@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 03. Adressage IPv4, masques et subnetting
 
 ## Objectifs pédagogiques

@@ -12,6 +12,10 @@
 ⚠️ Les blocs `203.0.113.0/24` et `198.51.100.0/24` sont des préfixes de documentation (RFC 5737) qui simulent les liaisons publiques.
 
 
+![Topologie du lab — vue d'ensemble](topology.png)
+
+*Schéma Mermaid détaillé : [topology.md](topology.md).*
+
 ## Étapes guidées
 
 **1. Montage et adressage des PC.** Câbler R1 vers ISP, ISP vers R2, puis chaque routeur vers son commutateur et son PC. Dans *Desktop*, *IP Configuration*, attribuer `192.168.1.10/24` passerelle `192.168.1.1` à PC1 et `192.168.2.10/24` passerelle `192.168.2.1` à PC2.

@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 27. Méthodologie de dépannage et documentation réseau
 
 ## Objectifs pédagogiques

@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 15. OSPF multi-zones et redistribution
 
 Ce chapitre étend OSPF à plusieurs zones : backbone area 0, routeur ABR, résumé inter-zones, routes externes redistribuées et diffusion d'une route par défaut. Il présente aussi les limites de Cisco Packet Tracer face à certaines commandes OSPF avancées.

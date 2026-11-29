@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 26. Modèles de configuration, archivage et cohérence
 
 ## Objectifs pédagogiques

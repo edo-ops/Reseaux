@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 04. TCP, UDP et ICMP
 
 Ce chapitre explore les protocoles qui transportent les applications et qui signalent les erreurs dans un réseau IP. Toutes les manipulations sont réalisées dans Cisco Packet Tracer avec des équipements Cisco IOS, sans autre outil.

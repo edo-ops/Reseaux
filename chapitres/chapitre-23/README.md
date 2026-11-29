@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 23. Haute disponibilité HSRP et VRRP
 
 La passerelle par défaut est un point de défaillance unique : si le routeur tombe, les postes ne sortent plus. HSRP et VRRP résolvent ce problème en partageant une **adresse IP virtuelle** entre deux routeurs, avec bascule automatique.

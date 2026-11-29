@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 17. ACL standards et étendues
 
 ## Objectifs pédagogiques

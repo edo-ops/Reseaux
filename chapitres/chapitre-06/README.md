@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 06. Configuration de base d'un switch Cisco IOS
 
 Ce chapitre introduit la configuration initiale d'un switch Cisco IOS 2960 dans Cisco Packet Tracer : les modes de la ligne de commande, l'identification de l'équipement, la protection des accès, le serveur SSH v2 et l'interface de management du VLAN 1.

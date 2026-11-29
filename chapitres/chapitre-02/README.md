@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 02. Ethernet, adresses MAC et ARP
 
 ## Objectifs pédagogiques

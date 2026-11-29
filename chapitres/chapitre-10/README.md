@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 10. EtherChannel et agrégation de liens
 
 ## Objectifs pédagogiques

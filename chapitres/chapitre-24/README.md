@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 24. Supervision SNMP, syslog et NTP
 
 Un réseau exploré à la main n'est pas un réseau supervisé. SNMP interroge les équipements, syslog centralise les événements, et NTP synchronise les horloges pour que les journaux soient corrélables.

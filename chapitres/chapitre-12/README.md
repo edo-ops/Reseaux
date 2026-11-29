@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 12. Tables de routage et routes statiques
 
 ## Objectifs pédagogiques

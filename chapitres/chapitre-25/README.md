@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 25. Administration IOS avancée
 
 ## Objectifs pédagogiques

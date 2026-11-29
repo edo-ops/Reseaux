@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 09. STP et RSTP
 
 Ce chapitre explique comment le protocole Spanning Tree empêche les boucles de couche 2, comment est élu le root bridge et comment le protocole RSTP accélère la convergence, avec Cisco IOS et Cisco Packet Tracer.

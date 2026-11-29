@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 08. Routage inter-VLAN
 
 Ce chapitre explique comment faire communiquer des VLAN entre eux avec Cisco IOS et Cisco Packet Tracer : le modèle router-on-a-stick par sous-interfaces 802.1Q, puis la variante SVI sur un commutateur Layer 3.

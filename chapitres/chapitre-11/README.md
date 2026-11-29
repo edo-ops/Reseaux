@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 11. DHCP et DNS avec Cisco IOS et Packet Tracer
 
 ## Objectifs pédagogiques

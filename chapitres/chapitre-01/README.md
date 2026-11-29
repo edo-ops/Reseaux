@@ -2,10 +2,6 @@
 
 ---
 
----
-
----
-
 # 01. Introduction aux réseaux et modèles OSI/TCP-IP
 
 ## Objectifs pédagogiques
