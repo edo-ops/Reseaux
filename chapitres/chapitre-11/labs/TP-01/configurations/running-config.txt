@@ -1,0 +1,131 @@
+! ============================================================
+! R1 - Configuration Cisco IOS complète - TP-01 DHCP et DNS
+! Serveur DHCP pour VLAN 10 et VLAN 20, client DNS du serveur PT
+! ============================================================
+enable
+configure terminal
+hostname R1
+!
+! Interface face au VLAN 10
+interface GigabitEthernet0/0
+ description VLAN 10 - clients et serveur DNS
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+exit
+!
+! Lien point a point vers le routeur relais R2
+interface GigabitEthernet0/1
+ description Lien vers R2
+ ip address 10.0.12.1 255.255.255.252
+ no shutdown
+exit
+!
+! Exclusions : passerelles, réservations et serveur DNS
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.10.53
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+!
+! Pool principal pour le VLAN 10
+ip dhcp pool VLAN10
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.10.53
+ domain-name reseau.local
+ lease 7
+exit
+!
+! Pool pour les clients distants du VLAN 20
+ip dhcp pool VLAN20
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.10.53
+ domain-name reseau.local
+ lease 7
+exit
+!
+! Routes nécessaires à l'extension avec relais
+ip route 192.168.20.0 255.255.255.0 10.0.12.2
+!
+! Résolution DNS côté routeur
+ip domain-name reseau.local
+ip name-server 192.168.10.53
+!
+line console 0
+ password cisco
+ login
+exit
+line vty 0 15
+ password cisco
+ login
+exit
+enable secret class
+service password-encryption
+end
+copy running-config startup-config
+!
+! ============================================================
+! SW1 - Configuration Cisco IOS complète - VLAN 10
+! ============================================================
+enable
+configure terminal
+hostname SW1
+vlan 10
+ name Utilisateurs
+exit
+interface FastEthernet0/1
+ description Vers R1 G0/0
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+exit
+interface FastEthernet0/10
+ description PC1 - client DHCP
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+exit
+interface FastEthernet0/20
+ description Server-PT DNS
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+exit
+interface Vlan10
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+exit
+end
+copy running-config startup-config
+!
+! ============================================================
+! R2 - Configuration Cisco IOS complète - relais DHCP (optionnel)
+! ============================================================
+enable
+configure terminal
+hostname R2
+interface GigabitEthernet0/0
+ description Lien vers R1
+ ip address 10.0.12.2 255.255.255.252
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ description VLAN 20 - clients distants
+ ip address 192.168.20.1 255.255.255.0
+ ip helper-address 192.168.10.1
+ no shutdown
+exit
+ip route 192.168.10.0 255.255.255.0 10.0.12.1
+end
+copy running-config startup-config
+!
+! Serveur PT (à configurer dans l'interface graphique) :
+! IP 192.168.10.53 /24, passerelle 192.168.10.1
+! Services > DNS : activer et ajouter les enregistrements A
+! www.reseau.local -> 192.168.10.80
+! r1.reseau.local  -> 192.168.10.1
+!
+! Vérifications :
+! show ip dhcp binding
+! show ip dhcp pool
+! show ip dhcp conflict
+! show hosts

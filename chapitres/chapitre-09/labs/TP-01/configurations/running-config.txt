@@ -1,0 +1,151 @@
+! ============================================================
+! TP 01 - STP et RSTP en triangle
+! Configurations IOS completes pour Cisco Packet Tracer
+! ============================================================
+
+! -------------------------
+! Configuration de SW1 - racine
+! -------------------------
+version 15.1
+hostname SW1
+!
+! Mode RSTP per VLAN
+spanning-tree mode rapid-pvst
+! Priorite basse : SW1 devient root bridge pour le VLAN 1
+spanning-tree vlan 1 priority 4096
+! PortFast et BPDU Guard sur les ports d'acces
+spanning-tree portfast default
+spanning-tree portfast bpduguard default
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface GigabitEthernet0/1
+ description Trunk vers SW2 G0/1
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 1
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Trunk vers SW3 G0/1
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 1
+ no shutdown
+!
+! Port connecte a un poste final : edge port
+interface GigabitEthernet0/3
+ description PC1
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+line con 0
+ logging synchronous
+line vty 0 4
+ login
+!
+end
+
+! -------------------------
+! Configuration de SW2
+! -------------------------
+version 15.1
+hostname SW2
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 8192
+spanning-tree portfast default
+spanning-tree portfast bpduguard default
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface GigabitEthernet0/1
+ description Trunk vers SW1 G0/1
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 1
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Trunk vers SW3 G0/2
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 1
+ no shutdown
+!
+interface GigabitEthernet0/3
+ description PC2
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+line con 0
+ logging synchronous
+line vty 0 4
+ login
+!
+end
+
+! -------------------------
+! Configuration de SW3
+! -------------------------
+version 15.1
+hostname SW3
+!
+! Priorite laissee par defaut (32768)
+spanning-tree mode rapid-pvst
+spanning-tree portfast default
+spanning-tree portfast bpduguard default
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface GigabitEthernet0/1
+ description Trunk vers SW1 G0/2
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 1
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Trunk vers SW2 G0/2 - port alternate
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 1
+ no shutdown
+!
+interface GigabitEthernet0/3
+ description PC3
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+line con 0
+ logging synchronous
+line vty 0 4
+ login
+!
+end
+
+! ============================================================
+! Remarque importante
+! Les liens entre commutateurs sont des trunks du VLAN 1.
+! Le PortFast global ne s'applique qu'aux ports d'acces :
+! les trunks G0/1 et G0/2 restent des ports non-edge.
+! ============================================================
+! Verifications
+! SW1# show spanning-tree vlan 1
+! SW2# show spanning-tree vlan 1
+! SW3# show spanning-tree vlan 1
+! SW3# show spanning-tree interface GigabitEthernet0/2
+! ============================================================
+! Fin du fichier

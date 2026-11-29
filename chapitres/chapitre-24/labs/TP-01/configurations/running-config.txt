@@ -1,0 +1,79 @@
+! ============================================================
+! R1 - running-config commente
+! Agent SNMP en lecture seule, client syslog et client NTP.
+! Serveur de supervision : 192.168.10.50 (Packet Tracer).
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret class
+!
+no aaa new-model
+!
+ip cef
+!
+! --- Horodatage et fuseau ---
+clock timezone CET 1
+!
+! --- SNMP : communauté de lecture seule uniquement ---
+snmp-server community SurveillanceRO RO
+snmp-server location Baie-Principale
+snmp-server contact equipe-reseau@example.com
+!
+! --- Traps SNMP vers le serveur PT ---
+snmp-server host 192.168.10.50 traps SurveillanceRO
+snmp-server enable traps
+!
+interface GigabitEthernet0/0
+ description LAN de supervision vers SW1
+ ip address 192.168.10.1 255.255.255.0
+ duplex auto
+ speed auto
+!
+! --- Syslog : tampons local et distant ---
+logging buffered 16384 informational
+logging source-interface GigabitEthernet0/0
+logging host 192.168.10.50
+logging trap informational
+!
+! --- NTP : synchronisation sur le serveur PT ---
+ntp source GigabitEthernet0/0
+ntp server 192.168.10.50
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+! --- Acces console et VTY ---
+line con 0
+ password cisco
+ login
+line vty 0 4
+ password cisco
+ login
+!
+end
+!
+! ============================================================
+! Variante aperçu - faire de R1 une source NTP pour d'autres
+! équipements (à la place de "ntp server", pas en plus) :
+! R1(config)# ntp master 3
+! ============================================================
+! Verifications a saisir en mode privilégié :
+! show logging
+! show ntp status
+! show ntp associations
+! show snmp
+! show snmp host
+! show processes cpu history
+! show interfaces counters errors
+! show interfaces status
+! ============================================================

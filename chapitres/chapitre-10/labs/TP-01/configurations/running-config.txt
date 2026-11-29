@@ -1,0 +1,136 @@
+! ============================================================
+! SW1 - Configuration Cisco IOS complète - Packet Tracer TP-01
+! Deux membres LACP dans le Port-channel 1
+! ============================================================
+enable
+configure terminal
+hostname SW1
+!
+! Creation des VLAN utilises par le canal
+vlan 10
+ name Utilisateurs
+exit
+vlan 99
+ name Gestion
+exit
+!
+! Reglage LACP : priorite systeme basse pour un choix deterministe
+lacp system-priority 100
+port-channel load-balance src-dst-ip
+!
+! Port d'acces pour PC1
+interface FastEthernet0/10
+ description PC1 - VLAN 10
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+exit
+!
+! Membres physiques du canal : aucun parametre de trunk ici
+interface range FastEthernet0/1 - 2
+ description Membres LACP vers SW2
+ channel-group 1 mode active
+ no shutdown
+exit
+!
+! Interface logique : toute la configuration de trunk est ici
+interface Port-channel 1
+ description Canal LACP vers SW2
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,99
+ no shutdown
+exit
+!
+! Interfaces SVI de test et de gestion
+interface Vlan10
+ description SVI utilisateur SW1
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+exit
+interface Vlan99
+ description SVI gestion SW1
+ ip address 192.168.99.11 255.255.255.0
+ no shutdown
+exit
+!
+! Acces d'administration local
+line console 0
+ password cisco
+ login
+exit
+line vty 0 15
+ password cisco
+ login
+exit
+enable secret class
+service password-encryption
+end
+copy running-config startup-config
+!
+! ============================================================
+! SW2 - Configuration Cisco IOS complète - Packet Tracer TP-01
+! ============================================================
+enable
+configure terminal
+hostname SW2
+!
+vlan 10
+ name Utilisateurs
+exit
+vlan 99
+ name Gestion
+exit
+!
+port-channel load-balance src-dst-ip
+!
+interface FastEthernet0/10
+ description PC2 - VLAN 10
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+exit
+!
+interface range FastEthernet0/1 - 2
+ description Membres LACP vers SW1
+ channel-group 1 mode active
+ no shutdown
+exit
+!
+interface Port-channel 1
+ description Canal LACP vers SW1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,99
+ no shutdown
+exit
+!
+interface Vlan10
+ description SVI utilisateur SW2
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+exit
+interface Vlan99
+ description SVI gestion SW2
+ ip address 192.168.99.12 255.255.255.0
+ no shutdown
+exit
+!
+line console 0
+ password cisco
+ login
+exit
+line vty 0 15
+ password cisco
+ login
+exit
+enable secret class
+service password-encryption
+end
+copy running-config startup-config
+!
+! Verifications a lancer apres chargement :
+! show etherchannel summary
+! show interfaces port-channel 1
+! show etherchannel load-balance
+! show spanning-tree interface port-channel 1

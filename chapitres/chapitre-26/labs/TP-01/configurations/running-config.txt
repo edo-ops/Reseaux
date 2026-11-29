@@ -1,0 +1,155 @@
+! ============================================================
+! R1 - Routeur 2911 - configuration de reference avant archivage
+! TP-01 chapitre 26 : archive, differences et restauration
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R1
+!
+enable secret 5 $1$mERr$9HcngxQfBYVTvhW8W6efg0
+!
+no aaa new-model
+no ip domain lookup
+!
+archive
+ log config
+  hidekeys
+  logging enable
+  logging size 200
+  notify syslog contenttype plaintext
+ path flash:configs/R1
+ maximum 10
+ time-period 1440
+ write-memory
+!
+interface Loopback0
+ description ADMIN - ne pas supprimer
+ ip address 172.16.255.1 255.255.255.255
+!
+interface GigabitEthernet0/0
+ description LAN - vers SW1 g0/1
+ ip address 10.10.1.1 255.255.255.0
+ no ip redirects
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/1
+ no ip address
+ shutdown
+ no cdp enable
+ no lldp transmit
+!
+ip forward-protocol nd
+ip http server
+no ip http secure-server
+!
+line con 0
+ password Console123
+ login
+!
+line vty 0 4
+ password Vty123
+ login
+!
+cdp run
+lldp run
+!
+end
+!
+! ============================================================
+! SW1 - Switch 3560-24PS - configuration de reference
+! ============================================================
+version 12.2
+service timestamps log datetime msec
+service password-encryption
+!
+hostname SW1
+!
+enable secret 5 $1$mERr$9HcngxQfBYVTvhW8W6efg0
+!
+no aaa new-model
+no ip domain lookup
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface GigabitEthernet0/1
+ description vers R1 g0/0
+ no switchport
+ ip address 10.10.1.2 255.255.255.0
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Acces PC 10.10.1.10
+ switchport mode access
+ spanning-tree portfast
+ no shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip default-gateway 10.10.1.1
+!
+line con 0
+ password Console123
+ login
+!
+line vty 0 4
+ password Vty123
+ login
+!
+cdp run
+lldp run
+!
+end
+!
+! ============================================================
+! MODELE - extrait commente a utiliser comme documentation
+! Les valeurs entre crochets sont a adapter avant deploiement.
+! ============================================================
+! hostname [R-SITE]
+! enable secret [SECRET_LOCAL]
+! interface Loopback0
+!  description ADMIN - ne pas supprimer
+!  ip address [IP_ADMIN] 255.255.255.255
+! interface GigabitEthernet0/0
+!  description LAN - vers [SW-SITE] g0/1
+!  ip address [IP_LAN] 255.255.255.0
+!  no shutdown
+! line vty 0 4
+!  login local
+!  transport input ssh
+! archive
+!  log config
+!   hidekeys
+!   logging enable
+!  path flash:configs/[R-SITE]
+!  write-memory
+! ============================================================
+! MODELE SWITCH - version 1.1 - a adapter par site
+! hostname [SW-SITE]               ! SW + identifiant du site
+! enable secret [SECRET_LOCAL]     ! secret propre au site
+! vlan [ID_VLAN]                   ! VLAN utilisateurs du site
+!  name Utilisateurs
+! interface GigabitEthernet0/1
+!  description TRUNK - vers [SW-VOISIN]
+!  switchport mode trunk
+!  switchport trunk allowed vlan [LISTE_VLAN]
+! interface GigabitEthernet0/2
+!  description ACCES - PC VLAN [ID_VLAN]
+!  switchport mode access
+!  switchport access vlan [ID_VLAN]
+!  spanning-tree portfast
+! interface Vlan[ID_VLAN]
+!  ip address [IP_GESTION] 255.255.255.0
+!  no shutdown
+! ip default-gateway [PASSERELLE]
+! line vty 0 4
+!  login local
+!  transport input ssh
+! ============================================================

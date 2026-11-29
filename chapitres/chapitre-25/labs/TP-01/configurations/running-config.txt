@@ -1,0 +1,124 @@
+! ============================================================
+! R1 - Routeur 2911 - running-config complète (TP-01 chapitre 25)
+! Interface g0/0 : 10.10.1.1/24 vers SW1
+! Loopback0 : 172.16.255.1/32 pour l'administration
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret 5 $1$mERr$9HcngxQfBYVTvhW8W6efg0
+!
+no aaa new-model
+!
+no ip domain lookup
+!
+interface Loopback0
+ description Administration - ne pas supprimer
+ ip address 172.16.255.1 255.255.255.255
+!
+interface GigabitEthernet0/0
+ description LAN utilisateurs vers SW1 g0/1
+ ip address 10.10.1.1 255.255.255.0
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description Port inutilise - CDP et LLDP desactives
+ no ip address
+ shutdown
+ no cdp enable
+ no lldp transmit
+!
+ip forward-protocol nd
+!
+ip http server
+no ip http secure-server
+!
+!
+line con 0
+ password Console123
+ login
+!
+line aux 0
+!
+line vty 0 4
+ password Vty123
+ login
+!
+cdp run
+lldp run
+!
+end
+!
+! ============================================================
+! SW1 - Switch 3560-24PS - running-config complète (TP-01)
+! g0/1 : 10.10.1.2/24 en mode routeur (exercice Packet Tracer)
+! g0/2 : acces au PC
+! ============================================================
+version 12.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname SW1
+!
+enable secret 5 $1$mERr$9HcngxQfBYVTvhW8W6efg0
+!
+no aaa new-model
+!
+system mtu routing 1500
+!
+no ip domain lookup
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface GigabitEthernet0/1
+ description Gestion - vers R1 g0/0
+ no switchport
+ ip address 10.10.1.2 255.255.255.0
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Acces PC 10.10.1.10
+ switchport mode access
+ spanning-tree portfast
+ no shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip default-gateway 10.10.1.1
+!
+ip http server
+!
+line con 0
+ password Console123
+ login
+!
+line vty 0 4
+ password Vty123
+ login
+line vty 5 15
+ login
+!
+cdp run
+lldp run
+!
+end
+!
+! ============================================================
+! PC-PT - configuration IP (Desktop > IP Configuration)
+! IPv4 : 10.10.1.10
+! Masque : 255.255.255.0
+! Passerelle : 10.10.1.1
+! ============================================================

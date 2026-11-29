@@ -1,0 +1,160 @@
+! ============================================================
+! TP-01 du chapitre 21 - PKI, TLS et HTTPS sur equipements Cisco
+! Routeur R1 : configuration complete
+! Commande EXEC a saisir avant le configure terminal :
+!   clock set 10:00:00 29 November 2026
+! ============================================================
+!
+version 15.1
+service timestamps debug datetime mtime
+service timestamps log datetime mtime
+no service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+username admin privilege 15 secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+no aaa new-model
+ip cef
+!
+! Le domaine est necessaire a la generation automatique du nom
+! de certificat lorsque aucun label n'est precise.
+ip domain-name exemple.local
+no ipv6 cef
+!
+! ------------------------------------------------------------
+! Trustpoint de demonstration : prepare l'inscription aupres
+! d'une autorite de certification. Le certificat de la CA et le
+! certificat du routeur ne sont pas installes dans ce TP.
+! ------------------------------------------------------------
+crypto pki trustpoint TP_CA
+ enrollment terminal
+ subject-name CN=R1.exemple.local, O=Formation
+ rsakeypair CLE_R1
+!
+! ------------------------------------------------------------
+! Serveur HTTPS integre : la page d'administration utilise la
+! paire de cles RSA locale et le compte admin.
+! ------------------------------------------------------------
+no ip http server
+ip http secure-server
+ip http authentication local
+ip http port 443
+!
+! ------------------------------------------------------------
+! Interface LAN vers le commutateur S1
+! ------------------------------------------------------------
+interface GigabitEthernet0/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ description LAN des services HTTPS
+ ip address 192.168.10.1 255.255.255.0
+ duplex auto
+ speed auto
+ no shutdown
+!
+ip forward-protocol nd
+!
+! Gestion en ligne : le serveur HTTPS utilise le compte local,
+! l'acces CLI est reserve au SSH.
+line con 0
+ login local
+!
+line vty 0 4
+ login local
+ transport input ssh
+!
+line vty 5 15
+ login local
+ transport input ssh
+!
+end
+!
+! ============================================================
+! Remarque importante : la generation de la cle RSA est une action
+! de configuration, elle n'apparait pas comme ligne dans le
+! running-config. Pour le TP, saisir avant tout :
+!   crypto key generate rsa modulus 2048 label CLE_R1
+! Puis verifier :
+!   show crypto key mypubkey rsa CLE_R1
+!   show ip http server secure status
+!   show crypto pki trustpoints
+!
+! La configuration finale fait apparaitre "ip http secure-server"
+! et la cle CLE_R1 dans la sortie de "show crypto key mypubkey rsa".
+! ============================================================
+!
+! ============================================================
+! Commutateur S1 : configuration complete (couche 2)
+! ============================================================
+!
+version 15.0
+no service pad
+service timestamps debug datetime mtime
+service timestamps log datetime mtime
+no service password-encryption
+!
+hostname S1
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+username admin privilege 15 secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+! Adresse de gestion du commutateur.
+interface Vlan1
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+!
+ip default-gateway 192.168.10.1
+!
+interface FastEthernet0/1
+ description Vers R1 Gi0/1
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/2
+ description Vers le poste client
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/3
+ description Vers le serveur de services
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet1/1
+ shutdown
+!
+interface GigabitEthernet0/1
+ shutdown
+!
+interface GigabitEthernet0/2
+ shutdown
+!
+line con 0
+ login local
+!
+line vty 0 4
+ login local
+!
+end
+!
+! ============================================================
+! Poste et serveur Packet Tracer (aucune configuration IOS).
+! PC   : 192.168.10.10 / 255.255.255.0 / passerelle 192.168.10.1
+! SRV  : 192.168.10.20 / 255.255.255.0 / passerelle 192.168.10.1
+! Serveur : onglet Services, activer HTTP, HTTPS et FTPS si disponible.
+! Client  : Desktop, Web Browser, https://192.168.10.1 et
+!           https://192.168.10.20, accepter l'avertissement
+!           de certificat auto-signe pour le routeur.
+! ============================================================
+!

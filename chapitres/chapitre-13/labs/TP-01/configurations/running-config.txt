@@ -1,0 +1,182 @@
+! ============================================================
+! TP-01 - RIP puis EIGRP - configurations IOS de reference
+! Routeurs Cisco 2911 + HWIC-2T dans Cisco Packet Tracer
+! Partie A : RIP version 2 - Partie B : EIGRP AS 100
+! ============================================================
+
+! ------------------------------------------------------------
+! R1 - Partie A : RIP version 2
+! ------------------------------------------------------------
+hostname R1
+no ip domain-lookup
+!
+interface GigabitEthernet0/0
+ description LAN A - PC1
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+!
+interface Serial0/0/0
+ description Lien R1-R2 - extremite DCE
+ ip address 10.0.12.1 255.255.255.252
+ clock rate 64000
+ no shutdown
+!
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ network 192.168.10.0
+ passive-interface GigabitEthernet0/0
+!
+end
+
+! ------------------------------------------------------------
+! R2 - Partie A : RIP version 2
+! ------------------------------------------------------------
+hostname R2
+no ip domain-lookup
+!
+interface GigabitEthernet0/0
+ description LAN B - PC2
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+!
+interface Serial0/0/0
+ description Lien R2-R1 - extremite DTE
+ ip address 10.0.12.2 255.255.255.252
+ no shutdown
+!
+interface Serial0/0/1
+ description Lien R2-R3 - extremite DCE
+ ip address 10.0.23.2 255.255.255.252
+ clock rate 64000
+ no shutdown
+!
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ network 192.168.20.0
+ passive-interface GigabitEthernet0/0
+!
+end
+
+! ------------------------------------------------------------
+! R3 - Partie A : RIP version 2
+! ------------------------------------------------------------
+hostname R3
+no ip domain-lookup
+!
+interface GigabitEthernet0/0
+ description LAN C - PC3
+ ip address 192.168.30.1 255.255.255.0
+ no shutdown
+!
+interface Serial0/0/0
+ description Lien R3-R2 - extremite DTE
+ ip address 10.0.23.1 255.255.255.252
+ no shutdown
+!
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ network 192.168.30.0
+ passive-interface GigabitEthernet0/0
+!
+end
+
+! ============================================================
+! Partie B : remplacer le processus RIP par EIGRP sur les 3 routeurs
+! Commandes a saisir en configuration globale : no router rip
+! ============================================================
+
+! ------------------------------------------------------------
+! R1 - Partie B : EIGRP AS 100
+! ------------------------------------------------------------
+hostname R1
+no ip domain-lookup
+!
+interface GigabitEthernet0/0
+ description LAN A - PC1
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+!
+interface Serial0/0/0
+ description Lien R1-R2 - DCE
+ ip address 10.0.12.1 255.255.255.252
+ clock rate 64000
+ no shutdown
+!
+router eigrp 100
+ no auto-summary
+ network 10.0.12.0 0.0.0.3
+ network 192.168.10.0 0.0.0.255
+ passive-interface GigabitEthernet0/0
+!
+end
+
+! ------------------------------------------------------------
+! R2 - Partie B : EIGRP AS 100
+! ------------------------------------------------------------
+hostname R2
+no ip domain-lookup
+!
+interface GigabitEthernet0/0
+ description LAN B - PC2
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+!
+interface Serial0/0/0
+ description Lien R2-R1 - DTE
+ ip address 10.0.12.2 255.255.255.252
+ no shutdown
+!
+interface Serial0/0/1
+ description Lien R2-R3 - DCE
+ ip address 10.0.23.2 255.255.255.252
+ clock rate 64000
+ no shutdown
+!
+router eigrp 100
+ no auto-summary
+ network 10.0.12.0 0.0.0.3
+ network 10.0.23.0 0.0.0.3
+ network 192.168.20.0 0.0.0.255
+ passive-interface GigabitEthernet0/0
+!
+end
+
+! ------------------------------------------------------------
+! R3 - Partie B : EIGRP AS 100
+! ------------------------------------------------------------
+hostname R3
+no ip domain-lookup
+!
+interface GigabitEthernet0/0
+ description LAN C - PC3
+ ip address 192.168.30.1 255.255.255.0
+ no shutdown
+!
+interface Serial0/0/0
+ description Lien R3-R2 - DTE
+ ip address 10.0.23.1 255.255.255.252
+ no shutdown
+!
+router eigrp 100
+ no auto-summary
+ network 10.0.23.0 0.0.0.3
+ network 192.168.30.0 0.0.0.255
+ passive-interface GigabitEthernet0/0
+!
+end
+
+! ------------------------------------------------------------
+! Vérifications finales a saisir en mode EXEC privilégie
+! show ip protocols
+! show ip rip database
+! show ip eigrp neighbors
+! show ip eigrp topology
+! show ip route
+! copy running-config startup-config
+! ------------------------------------------------------------

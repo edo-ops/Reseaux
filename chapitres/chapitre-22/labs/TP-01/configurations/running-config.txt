@@ -1,0 +1,133 @@
+! ============================================================
+! R1 - running-config commente
+! Routeur de sortie : marquage DSCP EF en entree,
+! priorisation de la classe EF sur le lien WAN en sortie.
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret class
+!
+no aaa new-model
+!
+ip cef
+!
+! --- Classification : trafic deja marque EF ---
+class-map match-any CM_VOIX_EF
+ match dscp ef
+!
+! --- Classification : trafic issu de PC1 ---
+class-map match-any CM_SRC_PC1
+ match access-group 10
+!
+! --- Politique de marquage en entree ---
+policy-map PM_MARK_EF
+ class CM_SRC_PC1
+  set dscp ef
+!
+! --- Politique de planification sur le WAN ---
+policy-map PM_WAN_QOS
+ class CM_VOIX_EF
+  priority 128
+ class class-default
+  fair-queue
+!
+! --- Selection de l'hote source ---
+access-list 10 permit host 192.168.10.10
+!
+interface GigabitEthernet0/0
+ description LAN1 vers SW1 et PC1
+ ip address 192.168.10.1 255.255.255.0
+ duplex auto
+ speed auto
+ service-policy input PM_MARK_EF
+!
+interface GigabitEthernet0/1
+ description WAN point a point vers R2
+ ip address 10.0.12.1 255.255.255.252
+ duplex auto
+ speed auto
+ service-policy output PM_WAN_QOS
+!
+! --- Route statique vers le LAN 2 ---
+ip route 192.168.20.0 255.255.255.0 10.0.12.2
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+! --- Acces console et VTY ---
+line con 0
+ password cisco
+ login
+line vty 0 4
+ password cisco
+ login
+!
+end
+!
+! ============================================================
+! R2 - running-config commente
+! Routeur de reception : routage simple, aucune politique QoS.
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R2
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret class
+!
+no aaa new-model
+!
+ip cef
+!
+interface GigabitEthernet0/0
+ description WAN point a point vers R1
+ ip address 10.0.12.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ description LAN2 vers SW2 et PC2
+ ip address 192.168.20.1 255.255.255.0
+ duplex auto
+ speed auto
+!
+! --- Route statique vers le LAN 1 ---
+ip route 192.168.10.0 255.255.255.0 10.0.12.1
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+line con 0
+ password cisco
+ login
+line vty 0 4
+ password cisco
+ login
+!
+end
+!
+! ============================================================
+! Verifications a saisir en mode privilégié :
+! show class-map
+! show policy-map
+! show policy-map interface GigabitEthernet0/1
+! show running-config interface GigabitEthernet0/1
+! show ip route static
+! ============================================================

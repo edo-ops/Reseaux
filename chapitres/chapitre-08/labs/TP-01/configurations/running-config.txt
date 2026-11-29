@@ -1,0 +1,159 @@
+! ============================================================
+! TP 01 - Routage inter-VLAN par router-on-a-stick
+! Configurations IOS completes pour Cisco Packet Tracer
+! ============================================================
+
+! -------------------------
+! Configuration de R1 (2911)
+! -------------------------
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R1
+!
+! L'interface physique est active mais n'a PAS d'adresse IP
+interface GigabitEthernet0/0
+ description Trunk 802.1Q vers SW1 G0/1
+ no ip address
+ no shutdown
+!
+! Sous-interface pour le VLAN 10 : passerelle des postes comptabilite
+interface GigabitEthernet0/0.10
+ description Passerelle VLAN 10
+ encapsulation dot1q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+! Sous-interface pour le VLAN 20 : passerelle des postes technique
+interface GigabitEthernet0/0.20
+ description Passerelle VLAN 20
+ encapsulation dot1q 20
+ ip address 192.168.20.1 255.255.255.0
+!
+! Les autres interfaces sont desactivees
+interface GigabitEthernet0/1
+ no ip address
+ shutdown
+!
+interface GigabitEthernet0/2
+ no ip address
+ shutdown
+!
+ip forward-protocol nd
+no ip http server
+!
+! Le routage IP est actif par defaut sur un routeur Cisco
+line con 0
+ logging synchronous
+line vty 0 4
+ login
+!
+end
+
+! -------------------------
+! Configuration de SW1 (2960)
+! -------------------------
+version 15.1
+hostname SW1
+!
+vlan 10
+ name Comptabilite
+!
+vlan 20
+ name Technique
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+! Trunk vers le routeur R1
+interface GigabitEthernet0/1
+ description Trunk vers R1 G0/0
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 10,20
+ switchport nonegotiate
+ no shutdown
+!
+! Trunk vers SW2
+interface GigabitEthernet0/2
+ description Trunk vers SW2 G0/1
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 10,20
+ switchport nonegotiate
+ no shutdown
+!
+interface GigabitEthernet0/3
+ description PC1 - VLAN 10
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+!
+interface GigabitEthernet0/4
+ description PC2 - VLAN 20
+ switchport mode access
+ switchport access vlan 20
+ no shutdown
+!
+line con 0
+ logging synchronous
+line vty 0 4
+ login
+!
+end
+
+! -------------------------
+! Configuration de SW2 (2960)
+! -------------------------
+version 15.1
+hostname SW2
+!
+vlan 10
+ name Comptabilite
+!
+vlan 20
+ name Technique
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface GigabitEthernet0/1
+ description Trunk vers SW1 G0/2
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 10,20
+ switchport nonegotiate
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description PC3 - VLAN 10
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+!
+interface GigabitEthernet0/3
+ description PC4 - VLAN 20
+ switchport mode access
+ switchport access vlan 20
+ no shutdown
+!
+line con 0
+ logging synchronous
+line vty 0 4
+ login
+!
+end
+
+! ============================================================
+! Verifications finales
+! R1# show ip interface brief
+! R1# show ip route
+! R1# show vlans
+! SW1# show interfaces trunk
+! SW2# show vlan brief
+! Depuis PC1 : ping 192.168.20.10 et ping 192.168.10.11
+! ============================================================
+! Fin du fichier

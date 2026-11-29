@@ -1,0 +1,176 @@
+! ============================================================
+! R1 - Routeur 2911 - running-config de reference (TP-01 chapitre 27)
+! Passerelle du VLAN 10 : 192.168.10.1/24
+! ============================================================
+version 15.1
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R1
+!
+enable secret 5 $1$mERr$9HcngxQfBYVTvhW8W6efg0
+!
+no aaa new-model
+no ip domain lookup
+!
+interface GigabitEthernet0/0
+ description Passerelle VLAN 10 vers SW1 g0/3
+ ip address 192.168.10.1 255.255.255.0
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/1
+ no ip address
+ shutdown
+!
+ip forward-protocol nd
+ip http server
+no ip http secure-server
+!
+ip route 192.168.20.0 255.255.255.0 192.168.10.2
+!
+access-list 100 permit icmp 192.168.10.0 0.0.0.255 any
+!
+line con 0
+ password Console123
+ login
+!
+line vty 0 4
+ password Vty123
+ login
+!
+cdp run
+lldp run
+!
+end
+!
+! ============================================================
+! SW1 - Switch 3560-24PS - running-config de reference
+! g0/1 trunk ETAT SAIN : 10,20 - PANNER EN RETIRANT LE VLAN 10
+! ============================================================
+version 12.2
+service timestamps log datetime msec
+service password-encryption
+!
+hostname SW1
+!
+enable secret 5 $1$mERr$9HcngxQfBYVTvhW8W6efg0
+!
+no aaa new-model
+no ip domain lookup
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+vlan 10
+ name Utilisateurs
+!
+vlan 20
+ name Serveurs
+!
+interface GigabitEthernet0/1
+ description TRUNK - vers SW2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description ACCES - PC1 VLAN 10
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+!
+interface GigabitEthernet0/3
+ description ACCES - R1 g0/0 VLAN 10
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+!
+interface Vlan10
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+!
+ip default-gateway 192.168.10.1
+!
+line con 0
+ password Console123
+ login
+!
+line vty 0 4
+ password Vty123
+ login
+!
+cdp run
+lldp run
+!
+end
+!
+! ============================================================
+! SW2 - Switch 3560-24PS - running-config de reference
+! g0/1 trunk : 10,20 - non modifie pendant le TP
+! ============================================================
+version 12.2
+service timestamps log datetime msec
+service password-encryption
+!
+hostname SW2
+!
+enable secret 5 $1$mERr$9HcngxQfBYVTvhW8W6efg0
+!
+no aaa new-model
+no ip domain lookup
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+vlan 10
+ name Utilisateurs
+!
+vlan 20
+ name Serveurs
+!
+interface GigabitEthernet0/1
+ description TRUNK - vers SW1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description ACCES - PC2 VLAN 10
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+!
+interface Vlan10
+ ip address 192.168.10.3 255.255.255.0
+ no shutdown
+!
+ip default-gateway 192.168.10.1
+!
+line con 0
+ password Console123
+ login
+!
+line vty 0 4
+ password Vty123
+ login
+!
+cdp run
+lldp run
+!
+end
+!
+! ============================================================
+! PC1 : 192.168.10.10/24 - passerelle 192.168.10.1
+! PC2 : 192.168.10.20/24 - passerelle 192.168.10.1
+! PANNE A INJECTER sur SW1 g0/1 :
+!   switchport trunk allowed vlan 20
+! CORRECTIF :
+!   switchport trunk allowed vlan add 10
+! ============================================================

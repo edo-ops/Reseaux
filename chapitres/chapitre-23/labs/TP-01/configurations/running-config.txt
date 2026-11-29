@@ -1,0 +1,121 @@
+! ============================================================
+! R1 - running-config commente
+! Routeur prioritaire du groupe HSRP 10 (version 2).
+! Interface G0/0 : LAN des postes, VIP 192.168.10.254.
+! Interface G0/1 : lien WAN suivi par track (penalite 30).
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret class
+!
+no aaa new-model
+!
+ip cef
+!
+interface GigabitEthernet0/0
+ description LAN1 - membre du groupe HSRP 10
+ ip address 192.168.10.1 255.255.255.0
+ duplex auto
+ speed auto
+ standby version 2
+ standby 10 ip 192.168.10.254
+ standby 10 priority 110
+ standby 10 preempt
+ standby 10 track GigabitEthernet0/1 30
+!
+interface GigabitEthernet0/1
+ description Lien WAN vers R2 - interface suivie
+ ip address 10.0.12.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+line con 0
+ password cisco
+ login
+line vty 0 4
+ password cisco
+ login
+!
+end
+!
+! ============================================================
+! R2 - running-config commente
+! Routeur veille du groupe HSRP 10 (version 2).
+! Devient Active apres shutdown de R1 G0/0 ou declenchement
+! du track sur R1.
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R2
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret class
+!
+no aaa new-model
+!
+ip cef
+!
+interface GigabitEthernet0/0
+ description LAN1 - membre du groupe HSRP 10
+ ip address 192.168.10.2 255.255.255.0
+ duplex auto
+ speed auto
+ standby version 2
+ standby 10 ip 192.168.10.254
+ standby 10 priority 100
+ standby 10 preempt
+!
+interface GigabitEthernet0/1
+ description Lien WAN vers R1
+ ip address 10.0.12.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+line con 0
+ password cisco
+ login
+line vty 0 4
+ password cisco
+ login
+!
+end
+!
+! ============================================================
+! Variante VRRP - a remplacer ligne par ligne dans les
+! interfaces G0/0, jamais en plus de HSRP :
+! R1(config-if)# vrrp 10 ip 192.168.10.254
+! R1(config-if)# vrrp 10 priority 110
+! R1(config-if)# vrrp 10 preempt
+! R2(config-if)# vrrp 10 ip 192.168.10.254
+! R2(config-if)# vrrp 10 priority 100
+! ============================================================
+! Verifications a saisir en mode privilégié :
+! show standby brief
+! show standby
+! show vrrp
+! show ip arp
+! show ip interface brief
+! ============================================================

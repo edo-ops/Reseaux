@@ -1,0 +1,346 @@
+! ============================================================
+! R-A1 — Routeur principal du site A (Cisco 2911, IOS 15.x)
+! HSRP actif, tunnel GRE primaire, IPsec, NAT exempté, supervision
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R-A1
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+no aaa new-model
+ip cef
+!
+! --- IPsec : phase 1, clé, phase 2, crypto map ---
+crypto isakmp policy 10
+ encr aes
+ hash sha
+ authentication pre-share
+ group 2
+ lifetime 86400
+crypto isakmp key CISCO123 address 10.0.0.3
+crypto ipsec transform-set TS-AES-SHA esp-aes esp-sha-hmac
+crypto map CMAP-A 10 ipsec-isakmp
+ set peer 10.0.0.3
+ set transform-set TS-AES-SHA
+ match address 110
+!
+! --- Listes d'intérêt et route-map NAT ---
+access-list 110 permit gre host 10.0.0.1 host 10.0.0.3
+access-list 111 permit ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255
+access-list 112 permit ip any any
+access-list 130 permit 192.168.10.0 0.0.0.255
+access-list 130 permit 10.0.0.0 0.0.0.255
+route-map NAT-EXEMPT deny 10
+ match address 111
+route-map NAT-EXEMPT permit 20
+ match address 112
+!
+interface GigabitEthernet0/0
+ description LAN_A_site_principal
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+ standby version 2
+ standby 10 ip 192.168.10.254
+ standby 10 priority 110
+ standby 10 preempt
+ standby 10 track GigabitEthernet0/1 30
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description WAN_vers_R-ISP
+ ip address 172.16.1.1 255.255.255.252
+ ip nat outside
+ crypto map CMAP-A
+ no shutdown
+!
+interface Loopback0
+ description Source_GRE_et_router-id
+ ip address 10.0.0.1 255.255.255.255
+!
+interface Tunnel0
+ description Tunnel_primaire_vers_R-B1
+ ip address 192.168.100.1 255.255.255.252
+ tunnel source Loopback0
+ tunnel destination 10.0.0.3
+ no shutdown
+!
+router ospf 1
+ router-id 10.0.0.1
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ network 10.0.0.1 0.0.0.0 area 0
+ network 172.16.1.0 0.0.0.3 area 0
+!
+ip route 192.168.20.0 255.255.255.0 192.168.100.2
+ip nat inside source route-map NAT-EXEMPT interface GigabitEthernet0/1 overload
+!
+logging host 192.168.20.50
+logging trap informational
+snmp-server community RO-SNMP RO
+ntp server 10.0.0.9
+!
+line con 0
+ logging synchronous
+ login
+!
+line vty 0 4
+ login
+ transport input ssh
+ access-class 130 in
+!
+end
+!
+! ============================================================
+! R-A2 — Routeur de secours du site A (Cisco 2911)
+! HSRP standby, tunnel GRE de secours, IPsec, NAT exempté
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R-A2
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+no aaa new-model
+ip cef
+!
+crypto isakmp policy 10
+ encr aes
+ hash sha
+ authentication pre-share
+ group 2
+ lifetime 86400
+crypto isakmp key CISCO123 address 10.0.0.3
+crypto ipsec transform-set TS-AES-SHA esp-aes esp-sha-hmac
+crypto map CMAP-A 10 ipsec-isakmp
+ set peer 10.0.0.3
+ set transform-set TS-AES-SHA
+ match address 110
+!
+access-list 110 permit gre host 10.0.0.2 host 10.0.0.3
+access-list 111 permit ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255
+access-list 112 permit ip any any
+access-list 130 permit 192.168.10.0 0.0.0.255
+access-list 130 permit 10.0.0.0 0.0.0.255
+route-map NAT-EXEMPT deny 10
+ match address 111
+route-map NAT-EXEMPT permit 20
+ match address 112
+!
+interface GigabitEthernet0/0
+ description LAN_A_site_principal
+ ip address 192.168.10.2 255.255.255.0
+ ip nat inside
+ standby version 2
+ standby 10 ip 192.168.10.254
+ standby 10 priority 100
+ standby 10 preempt
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description WAN_vers_R-ISP
+ ip address 172.16.2.1 255.255.255.252
+ ip nat outside
+ crypto map CMAP-A
+ no shutdown
+!
+interface Loopback0
+ description Source_GRE_et_router-id
+ ip address 10.0.0.2 255.255.255.255
+!
+interface Tunnel0
+ description Tunnel_secours_vers_R-B1
+ ip address 192.168.100.5 255.255.255.252
+ tunnel source Loopback0
+ tunnel destination 10.0.0.3
+ no shutdown
+!
+router ospf 1
+ router-id 10.0.0.2
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ network 10.0.0.2 0.0.0.0 area 0
+ network 172.16.2.0 0.0.0.3 area 0
+!
+ip route 192.168.20.0 255.255.255.0 192.168.100.6
+ip nat inside source route-map NAT-EXEMPT interface GigabitEthernet0/1 overload
+!
+logging host 192.168.20.50
+logging trap informational
+snmp-server community RO-SNMP RO
+ntp server 10.0.0.9
+!
+line con 0
+ logging synchronous
+ login
+!
+line vty 0 4
+ login
+ transport input ssh
+ access-class 130 in
+!
+end
+!
+! ============================================================
+! R-B1 — Routeur du site B (Cisco 2911)
+! Deux tunnels IPsec, routes principale et flottante, NAT exempté
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R-B1
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+no aaa new-model
+ip cef
+!
+crypto isakmp policy 10
+ encr aes
+ hash sha
+ authentication pre-share
+ group 2
+ lifetime 86400
+crypto isakmp key CISCO123 address 10.0.0.1
+crypto isakmp key CISCO123 address 10.0.0.2
+crypto ipsec transform-set TS-AES-SHA esp-aes esp-sha-hmac
+crypto map CMAP-B 10 ipsec-isakmp
+ set peer 10.0.0.1
+ set transform-set TS-AES-SHA
+ match address 110
+crypto map CMAP-B 20 ipsec-isakmp
+ set peer 10.0.0.2
+ set transform-set TS-AES-SHA
+ match address 111
+!
+access-list 110 permit gre host 10.0.0.3 host 10.0.0.1
+access-list 111 permit gre host 10.0.0.3 host 10.0.0.2
+access-list 112 permit ip 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255
+access-list 113 permit ip any any
+access-list 130 permit 192.168.20.0 0.0.0.255
+access-list 130 permit 10.0.0.0 0.0.0.255
+route-map NAT-EXEMPT deny 10
+ match address 112
+route-map NAT-EXEMPT permit 20
+ match address 113
+!
+interface GigabitEthernet0/0
+ description LAN_B
+ ip address 192.168.20.1 255.255.255.0
+ ip nat inside
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description WAN_vers_R-ISP
+ ip address 172.16.3.1 255.255.255.252
+ ip nat outside
+ crypto map CMAP-B
+ no shutdown
+!
+interface Loopback0
+ description Source_GRE_et_router-id
+ ip address 10.0.0.3 255.255.255.255
+!
+interface Tunnel0
+ description Tunnel_primaire_vers_R-A1
+ ip address 192.168.100.2 255.255.255.252
+ tunnel source Loopback0
+ tunnel destination 10.0.0.1
+ no shutdown
+!
+interface Tunnel1
+ description Tunnel_secours_vers_R-A2
+ ip address 192.168.100.6 255.255.255.252
+ tunnel source Loopback0
+ tunnel destination 10.0.0.2
+ no shutdown
+!
+router ospf 1
+ router-id 10.0.0.3
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ network 10.0.0.3 0.0.0.0 area 0
+ network 172.16.3.0 0.0.0.3 area 0
+!
+ip route 192.168.10.0 255.255.255.0 192.168.100.1 10
+ip route 192.168.10.0 255.255.255.0 192.168.100.5 200
+ip nat inside source route-map NAT-EXEMPT interface GigabitEthernet0/1 overload
+!
+logging host 192.168.20.50
+logging trap informational
+snmp-server community RO-SNMP RO
+ntp server 10.0.0.9
+!
+line con 0
+ logging synchronous
+ login
+!
+line vty 0 4
+ login
+ transport input ssh
+ access-class 130 in
+!
+end
+!
+! ============================================================
+! R-ISP — Routeur WAN et Internet simulé (Cisco 2911)
+! OSPF area 0, NTP master, cible 203.0.113.1
+! ============================================================
+version 15.1
+service timestamps debug datetime msec
+!
+hostname R-ISP
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+no aaa new-model
+ip cef
+!
+interface GigabitEthernet0/0
+ description WAN_vers_R-A1
+ ip address 172.16.1.2 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description WAN_vers_R-A2
+ ip address 172.16.2.2 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description WAN_vers_R-B1
+ ip address 172.16.3.2 255.255.255.252
+ no shutdown
+!
+interface Loopback0
+ description NTP_et_router-id
+ ip address 10.0.0.9 255.255.255.255
+!
+interface Loopback1
+ description Internet_simule
+ ip address 203.0.113.1 255.255.255.255
+!
+router ospf 1
+ router-id 10.0.0.9
+ passive-interface Loopback0
+ passive-interface Loopback1
+ network 10.0.0.9 0.0.0.0 area 0
+ network 203.0.113.1 0.0.0.0 area 0
+ network 172.16.1.0 0.0.0.3 area 0
+ network 172.16.2.0 0.0.0.3 area 0
+ network 172.16.3.0 0.0.0.3 area 0
+!
+ntp master 3
+ip http server
+!
+line con 0
+ logging synchronous
+ login
+!
+line vty 0 4
+ login
+!
+end

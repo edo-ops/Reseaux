@@ -1,0 +1,214 @@
+! ============================================================
+! TP-01 - Configuration complète - chapitre 03
+! Plan VLSM : 3 routeurs, 2 liens /30, 3 LAN /24
+! Toutes les commandes ci-dessous sont des commandes Cisco IOS.
+! ============================================================
+
+! ------------------------------------------------------------
+! R1 - Routeur Cisco 1941
+! ------------------------------------------------------------
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+no aaa new-model
+no ip domain lookup
+ip cef
+!
+interface GigabitEthernet0/0
+ description Lien /30 vers R2 - 10.0.12.0/30
+ ip address 10.0.12.1 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description LAN 1 - 192.168.1.0/24
+ ip address 192.168.1.1 255.255.255.0
+ duplex auto
+ speed auto
+ no shutdown
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ip route 192.168.2.0 255.255.255.0 10.0.12.2
+ip route 192.168.3.0 255.255.255.0 10.0.12.2
+ip route 10.0.23.0 255.255.255.252 10.0.12.2
+!
+line con 0
+ exec-timeout 5 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ exec-timeout 5 0
+ password cisco
+ login
+!
+end
+
+! ------------------------------------------------------------
+! R2 - Routeur Cisco 2911 - trois interfaces intégrées
+! ------------------------------------------------------------
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R2
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+no aaa new-model
+no ip domain lookup
+ip cef
+!
+interface GigabitEthernet0/0
+ description Lien /30 vers R1 - 10.0.12.0/30
+ ip address 10.0.12.2 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description Lien /30 vers R3 - 10.0.23.0/30
+ ip address 10.0.23.1 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description LAN 2 - 192.168.2.0/24
+ ip address 192.168.2.1 255.255.255.0
+ duplex auto
+ speed auto
+ no shutdown
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+! Aucune route statique : les trois réseaux sont directement connectés.
+!
+line con 0
+ exec-timeout 5 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ exec-timeout 5 0
+ password cisco
+ login
+!
+end
+
+! ------------------------------------------------------------
+! R3 - Routeur Cisco 1941
+! ------------------------------------------------------------
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R3
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+no aaa new-model
+no ip domain lookup
+ip cef
+!
+interface GigabitEthernet0/0
+ description Lien /30 vers R2 - 10.0.23.0/30
+ ip address 10.0.23.2 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description LAN 3 - 192.168.3.0/24
+ ip address 192.168.3.1 255.255.255.0
+ duplex auto
+ speed auto
+ no shutdown
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ip route 192.168.1.0 255.255.255.0 10.0.23.1
+ip route 192.168.2.0 255.255.255.0 10.0.23.1
+ip route 10.0.12.0 255.255.255.252 10.0.23.1
+!
+line con 0
+ exec-timeout 5 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ exec-timeout 5 0
+ password cisco
+ login
+!
+end
+
+! ------------------------------------------------------------
+! PC1 - Packet Tracer PC-PT
+! Configuration réelle : Desktop > IP Configuration
+! Les lignes IOS ci-dessous en sont l'équivalent pédagogique.
+! ------------------------------------------------------------
+! hostname PC1
+! interface FastEthernet0
+!  ip address 192.168.1.10 255.255.255.0
+!  no shutdown
+! ip default-gateway 192.168.1.1
+! end
+
+! ------------------------------------------------------------
+! PC2 - Packet Tracer PC-PT
+! Configuration réelle : Desktop > IP Configuration
+! Les lignes IOS ci-dessous en sont l'équivalent pédagogique.
+! ------------------------------------------------------------
+! hostname PC2
+! interface FastEthernet0
+!  ip address 192.168.2.10 255.255.255.0
+!  no shutdown
+! ip default-gateway 192.168.2.1
+! end
+
+! ------------------------------------------------------------
+! PC3 - Packet Tracer PC-PT
+! Configuration réelle : Desktop > IP Configuration
+! Les lignes IOS ci-dessous en sont l'équivalent pédagogique.
+! ------------------------------------------------------------
+! hostname PC3
+! interface FastEthernet0
+!  ip address 192.168.3.10 255.255.255.0
+!  no shutdown
+! ip default-gateway 192.168.3.1
+! end
+
+! ------------------------------------------------------------
+! Vérifications IOS
+! ------------------------------------------------------------
+! R1# show ip interface brief
+! R1# show ip interface gigabitEthernet 0/0
+! R1# show ip route static
+! R2# show ip route connected
+! R3# show ip interface brief
